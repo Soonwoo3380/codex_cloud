@@ -5,11 +5,17 @@
 
 Check whether Codex is still working and how much of your allowance is left from the Mac menu bar. If you see 75% next to the cloud, you have 75% left.
 
-<p align="center"><img src="docs/Orbit.gif" width="720" alt="Motion preview showing a single moving outline in Standard mode and two moving segments with a lightning bolt in Fast mode"></p>
+<p align="center"><img src="docs/Orbit.gif" width="720" alt="Remaining usage rolls from 75% to 74% while Codex works in Standard and Fast modes"></p>
 
-Click the cloud to see when each limit resets. These views use sample data.
+Click the cloud to see the model, reasoning effort, remaining allowance and reset time for each limit. The menus below use sample data.
 
 <p align="center"><img src="docs/en-light.png" width="296" alt="Light menu with both five-hour and weekly limits"> <img src="docs/en-dark.png" width="296" alt="Dark menu with both five-hour and weekly limits"></p>
+
+### When usage is running low
+
+At 15% or less, the icon and bar for that limit turn orange. The first example shows 14% remaining in the five-hour window. At 0%, the bar is empty and the reset time stays visible.
+
+<p align="center"><img src="docs/en-low.png" width="296" alt="14% left in the five-hour window"> <img src="docs/en-empty.png" width="296" alt="Empty five-hour allowance and the next reset time"></p>
 
 ## Install from source
 
@@ -62,6 +68,8 @@ We haven’t tested the app on an Intel Mac or macOS 14. To change the app langu
 
 CodexCloud is an unofficial app. It requests limits from the local Codex CLI through [app-server](https://developers.openai.com/codex/app-server/). You don’t need to enter an API key in CodexCloud.
 
-The app estimates activity from local session logs. Every two seconds, it checks for files modified in the last 15 minutes under `~/.codex/sessions`. It reads up to the last 4 MiB of each changed file to find task start, completion and cancellation events. CodexCloud doesn’t save or send chat content. If the app inherits `CODEX_HOME`, it uses that directory.
+Every two seconds, the app checks for changes in `~/.codex/sessions`. It reads the session type, task events, model name and reasoning effort. If several chats are active, the menu shows the most recently started user turn. When idle, it shows the last model and reasoning effort. Automatic reviews and subagents are excluded. A dash indicates a missing value.
+
+Only sessions updated in the last 15 minutes count as active. The app also checks older records to find the last model. It reads the session header and up to the last 4 MiB of a file. CodexCloud doesn’t save or send chat content. If the app inherits `CODEX_HOME`, it uses that directory.
 
 The indicator may be inaccurate if a session goes quiet for 15 minutes or the log format changes. If the app can’t find the CLI, check the [locations it searches](Sources/Limits.swift). If you see no balance, run `codex login status` in Terminal and choose Refresh.

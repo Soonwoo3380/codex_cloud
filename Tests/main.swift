@@ -43,3 +43,32 @@ if let i = CommandLine.arguments.firstIndex(of:"--expect") {
     precondition(Language.text("remaining", 74) == (Language.code == "ko" ? "74% 남음" : "74% left"))
     print("Localization passed:", Language.code)
 }
+
+let chats = dir.appendingPathComponent("chats")
+try FileManager.default.createDirectory(at: chats, withIntermediateDirectories: true)
+let tracker = Activity(root: chats)
+func chat(_ id: String, _ minute: Int, _ model: String, _ effort: String?, ended: Bool = false, sub: Bool = false) throws {
+    let source = sub ? #"{"subagent":"review"}"# : #""vscode""#
+    let level = String(decoding: try JSONEncoder().encode(effort), as: UTF8.self)
+    var lines = [
+        #"{"type":"session_meta","payload":{"source":\#(source)}}"#,
+        #"{"type":"event_msg","payload":{"type":"task_started"}}"#,
+        #"{"timestamp":"2026-01-01T00:\#(minute):00.000Z","type":"turn_context","payload":{"model":"\#(model)","effort":\#(level)}}"#
+    ]
+    if ended { lines.append(#"{"type":"event_msg","payload":{"type":"task_complete"}}"#) }
+    try lines.joined(separator: "\n").write(to: chats.appendingPathComponent("rollout-\(id).jsonl"), atomically: true, encoding: .utf8)
+}
+try chat("user", 10, "gpt-6.3-astra", "medium")
+try chat("review", 40, "codex-auto-review", "low")
+try chat("sub", 50, "gpt-6.3-astra", "high", sub:true)
+precondition(tracker.current().title == "GPT-6.3 Astra" && tracker.current().reasoning == "Medium")
+try chat("other", 20, "gpt-6.2-sol", "xhigh")
+precondition(tracker.current().title == "GPT-6.2 Sol" && tracker.current().reasoning == "XHigh")
+try chat("other", 20, "gpt-6.2-sol", "xhigh", ended:true)
+precondition(tracker.current().working && tracker.current().reasoning == "Medium")
+try chat("user", 10, "gpt-6.3-astra", "medium", ended:true)
+precondition(!tracker.current().working && tracker.current().reasoning == "XHigh")
+precondition(Activity(root:chats).current(now:Date().addingTimeInterval(901)).title == "GPT-6.2 Sol")
+try chat("missing", 30, "gpt-6.2-sol", nil)
+precondition(tracker.current().reasoning == "—")
+print("6 conversation tests passed")

@@ -18,3 +18,6 @@
 "hours" = "%d-hour limit";
 "minutes" = "%d-minute limit";
 "unlimited" = "Unlimited";
+"model" = "Model";
+"lastModel" = "Last model";
+"reasoning" = "Reasoning effort";

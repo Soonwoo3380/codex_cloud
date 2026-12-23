@@ -4,7 +4,8 @@ import AppKit
 final class StateModel: ObservableObject {
     @Published var quota: Limits?
     @Published var fast = false
-    @Published var working = false
+    @Published var conversation = Conversation()
+    var working: Bool { conversation.working }
     @Published var busy = false
     @Published var updated: Date?
     @Published var error: String?
@@ -26,12 +27,12 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard !checking else { return }
         checking = true
         activityQueue.async {
-            let active = self.monitor.running()
+            let session = self.monitor.current()
             DispatchQueue.main.async {
                 self.checking = false
-                self.badge.activity(active,reduce:NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
-                if active != self.state.working {
-                    self.state.working = active
+                self.badge.activity(session.working,reduce:NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+                if session != self.state.conversation {
+                    self.state.conversation = session
                     self.paint()
                 }
             }
@@ -103,7 +104,7 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let self else { exit(3) }
             let shown = self.summary.window?.isVisible == true
             let ok = shown && self.summary.bounds.height > 90 && self.state.quota != nil && self.reloadItem.isEnabled
-            print(Language.code, self.reloadItem.title, self.state.quota?.windows.first?.name ?? "", "menu:",shown,self.menu.size,"summary:",self.summary.bounds.size,"badge:",self.badge.bounds.size,"quota:",self.badge.value)
+            print(self.state.conversation.title, self.state.conversation.reasoning, self.state.working, Language.code, self.reloadItem.title, self.state.quota?.windows.first?.name ?? "", "menu:",shown,self.menu.size,"summary:",self.summary.bounds.size,"badge:",self.badge.bounds.size,"quota:",self.badge.value)
             self.menu.cancelTracking()
             exit(ok ? 0 : 1)
         }

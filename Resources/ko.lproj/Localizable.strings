@@ -18,3 +18,6 @@
 "hours" = "%d시간";
 "minutes" = "%d분";
 "unlimited" = "무제한";
+"model" = "모델";
+"lastModel" = "마지막 모델";
+"reasoning" = "추론 수준";

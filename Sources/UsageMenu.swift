@@ -56,6 +56,17 @@ struct UsageMenu: View {
             }.accessibilityElement(children: .combine)
             Divider()
             HStack {
+                Text(Language.text(state.working ? "model" : "lastModel")).foregroundStyle(.primary.opacity(0.8))
+                Spacer()
+                Text(state.conversation.title).lineLimit(1).minimumScaleFactor(0.85)
+            }.accessibilityElement(children: .combine)
+            HStack {
+                Text(Language.text("reasoning")).foregroundStyle(.primary.opacity(0.8))
+                Spacer()
+                Text(state.conversation.reasoning)
+            }.accessibilityElement(children: .combine)
+            Divider()
+            HStack {
                 caption(Language.text("limits"))
                 Spacer()
                 if state.busy {
