@@ -13,7 +13,9 @@ Click the cloud to see the model, reasoning effort, remaining allowance and rese
 
 ### When usage is running low
 
-At 15% or less, the icon and bar for that limit turn orange.
+When the menu bar shows 15% or less, the cloud and the symbol inside it turn orange.
+
+<p align="center"><img src="docs/usage-low.gif" width="720" alt="Standard and Fast icons turn orange as the balance drops from 16% to 15%. The percentage stays white."></p>
 
 <p align="center"><img src="docs/en-low.png" width="296" alt="14% left in the five-hour window"> <img src="docs/en-empty.png" width="296" alt="Empty five-hour allowance and the next reset time"></p>
 

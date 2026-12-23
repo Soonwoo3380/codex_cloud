@@ -13,7 +13,9 @@
 
 ### 잔여량이 적을 때
 
-잔여량이 15% 이하이면 해당 한도의 아이콘과 막대가 주황색으로 바뀝니다.
+메뉴 막대의 잔여량이 15% 이하로 떨어지면 구름과 안쪽 기호가 주황색으로 바뀝니다.
+
+<p align="center"><img src="docs/usage-low.gif" width="720" alt="일반과 Fast 모드에서 잔여량이 16%에서 15%로 줄면서 구름만 주황색으로 바뀌는 모습"></p>
 
 <p align="center"><img src="docs/ko-low.png" width="296" alt="5시간 한도 14% 남음"> <img src="docs/ko-empty.png" width="296" alt="5시간 한도 소진과 초기화 시각"></p>
 

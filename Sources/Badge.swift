@@ -2,6 +2,7 @@ import AppKit
 
 final class Badge: NSView {
     var old = "", value = "—", fast = false
+    private var low = false
     private var start = 0.0
     private var timer: Timer?
     private let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .medium)
@@ -22,7 +23,8 @@ final class Badge: NSView {
         if reduce { start = 0 }
         schedule()
     }
-    func update(_ next: String, fast: Bool) {
+    func update(_ next: String, fast: Bool, low: Bool) {
+        if self.low != low { self.low = low; needsDisplay = true }
         guard fast != self.fast || next != value else { return }
         old = value
         value = next
@@ -74,7 +76,11 @@ final class Badge: NSView {
         let matrix = NSAffineTransform()
         matrix.translateX(by:4,yBy:(bounds.height-18)/2 - pulse*1.45)
         matrix.concat()
-        ink.setStroke()
+        let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let orange = NSColor.systemOrange
+        let warning = dark ? orange : (orange.blended(withFraction: 0.34, of: .black) ?? orange)
+        let icon = low ? warning : ink
+        icon.setStroke()
         let cloud = Self.outline()
         cloud.lineWidth = 1.6
         cloud.lineJoinStyle = .round
@@ -83,9 +89,9 @@ final class Badge: NSView {
         if working && reduced {
             cloud.setLineDash([2.7,2.6],count:2,phase:0)
         } else if working {
-            ink.withAlphaComponent(0.54).setStroke()
+            icon.withAlphaComponent(low ? 0.78 : 0.54).setStroke()
             cloud.stroke()
-            ink.setStroke()
+            icon.setStroke()
             let length = Self.perimeter
             let lit = length * (fast ? 0.16 : 0.29)
             cloud.setLineDash([lit,length / (fast ? 2 : 1) - lit],count:2,phase: -phase * length)
@@ -95,11 +101,11 @@ final class Badge: NSView {
         mark.lineCapStyle = .round
         mark.lineJoinStyle = .round
         if fast {
-            let dark = effectiveAppearance.bestMatch(from:[.darkAqua,.aqua]) == .darkAqua
             let glow = dark ? NSColor.systemYellow : NSColor(red:0.62,green:0.34,blue:0,alpha:1)
             let breathing = working && !reduced ? 0.07 * sin(phase * 2 * .pi) : 0
             let scale = min(1.02,0.92 + breathing + pulse * 0.10)
-            (working ? glow : (ink.blended(withFraction:pulse,of:glow) ?? ink)).set()
+            let bolt = working ? glow : (ink.blended(withFraction:pulse,of:glow) ?? ink)
+            (low ? icon : bolt).set()
             mark.lineWidth = 0.45
             for (i,p) in [(11.6,4.8),(6.8,10.0),(9.7,10.0),(8.6,13.5),(13.3,8.1),(10.5,8.1)].enumerated() {
                 let point = NSPoint(x:10+(p.0-10)*scale,y:9+(p.1-9)*scale)

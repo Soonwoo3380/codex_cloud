@@ -21,7 +21,7 @@ struct UsageMenu: View {
     private func quotaRow(_ w: Window) -> some View {
         HStack(spacing: 9) {
             symbol(w.windowDurationMins == 10080 ? "calendar" : "clock",
-                   tint: w.remaining <= 15 ? .orange : .blue)
+                   tint: w.isLow ? .orange : .blue)
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
                     Text(w.name)
@@ -35,7 +35,7 @@ struct UsageMenu: View {
                 }
                 ProgressView(value: Double(w.remaining), total: 100)
                     .progressViewStyle(.linear).controlSize(.mini)
-                    .tint(w.remaining <= 15 ? .orange : .blue)
+                    .tint(w.isLow ? .orange : .blue)
                     .accessibilityHidden(true)
             }
         }.accessibilityElement(children: .combine)

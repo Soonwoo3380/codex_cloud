@@ -75,7 +75,7 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     func paint() {
         let text = state.quota?.display ?? "—"
-        badge.update(text,fast:state.fast)
+        badge.update(text, fast: state.fast, low: state.quota?.isDisplayLow == true)
         item.length = badge.length
         if let b = item.button {
             badge.frame = b.bounds

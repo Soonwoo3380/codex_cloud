@@ -5,6 +5,7 @@ struct Window: Decodable {
     let windowDurationMins: Int?
     let resetsAt: Double?
     var remaining: Int { Int(max(0, min(100, 100 - usedPercent)).rounded()) }
+    var isLow: Bool { remaining <= 15 }
     var name: String {
         guard let m = windowDurationMins, m > 0 else { return Language.text("window") }
         if m == 10080 { return Language.text("weekly") }
@@ -38,6 +39,7 @@ struct Limits: Decodable {
         guard let balance = c.balance, c.hasCredits == true || windows.isEmpty else { return nil }
         return balance + " cr"
     }
+    var isDisplayLow: Bool { windows.first?.isLow == true }
     var display: String {
         if let w = windows.first { return "\(w.remaining)%" }
         return credits?.unlimited == true ? "∞" : creditText ?? "—"
