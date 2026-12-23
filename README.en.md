@@ -5,7 +5,7 @@
 
 Check your remaining Codex allowance and task status in the Mac menu bar.
 
-<p align="center"><img src="docs/usage-live.gif" width="720" alt="Remaining allowance changes from 75% to 74% while Codex works in Standard and Fast modes"></p>
+<p align="center"><img src="docs/usage-roll.gif" width="720" alt="Remaining allowance changes from 75% to 74% while Codex works in Standard and Fast modes"></p>
 
 Click the cloud to see the model, reasoning effort, remaining allowance and reset time for each limit.
 

@@ -5,7 +5,7 @@
 
 맥 메뉴 막대에서 Codex 잔여량과 작업 상태를 확인합니다.
 
-<p align="center"><img src="docs/usage-live.gif" width="720" alt="일반 모드와 Fast 모드에서 작업 중 잔여량이 75%에서 74%로 내려가는 모습"></p>
+<p align="center"><img src="docs/usage-roll.gif" width="720" alt="일반 모드와 Fast 모드에서 작업 중 잔여량이 75%에서 74%로 내려가는 모습"></p>
 
 구름을 클릭하면 사용 중인 모델과 추론 수준, 한도별 잔여량과 초기화 시각이 보입니다.
 
