@@ -98,3 +98,29 @@ for remaining in [0, 5, 12, 99] {
     }
 }
 print("Refill transitions passed")
+
+// Exercise backward reads across a block boundary, including an incomplete record
+// that is finished by a later append.
+let large = dir.appendingPathComponent("large")
+try FileManager.default.createDirectory(at: large, withIntermediateDirectories: true)
+let log = large.appendingPathComponent("rollout-large.jsonl")
+let scanner = Activity(root: large)
+let startEvent = #"{"type":"event_msg","payload":{"type":"task_started"}}"#
+let context = #"{"type":"turn_context","payload":{"model":"demo","effort":"high"}}"#
+let endEvent = #"{"type":"event_msg","payload":{"type":"task_complete"}}"#
+let padding = String(repeating: "x", count: 65536 - context.utf8.count + 6)
+let lines = [startEvent, context, padding]
+try Data(lines.joined(separator: "\n").utf8).write(to: log)
+precondition(scanner.current() == Conversation(working: true, model: "demo", effort: "high"))
+let writer = try FileHandle(forWritingTo: log)
+try writer.seekToEnd()
+try writer.write(contentsOf: Data(("\n" + endEvent.dropLast()).utf8))
+precondition(scanner.current().working)
+try writer.write(contentsOf: Data("}\n".utf8))
+precondition(scanner.current() == Conversation(working: false, model: "demo", effort: "high"))
+try writer.write(contentsOf: Data((startEvent + "\n").utf8))
+precondition(scanner.current() == Conversation(working: true))
+try writer.write(contentsOf: Data((context + "\n").utf8))
+precondition(scanner.current() == Conversation(working: true, model: "demo", effort: "high"))
+try writer.close()
+print("Chunked and incremental activity reads passed")

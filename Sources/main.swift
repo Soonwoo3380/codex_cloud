@@ -15,6 +15,7 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let state = StateModel()
     let badge = Badge()
     let menu = NSMenu()
+    private let info = NSMenuItem()
     lazy var summary = NSHostingView(rootView: UsageMenu(state: state))
     let reloadItem = NSMenuItem(title: Language.text("refresh"), action: #selector(refresh), keyEquivalent: "")
     var item: NSStatusItem!
@@ -27,7 +28,7 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard !checking else { return }
         checking = true
         activityQueue.async {
-            let session = self.monitor.current()
+            let session = autoreleasepool { self.monitor.current() }
             DispatchQueue.main.async {
                 self.checking = false
                 self.badge.activity(session.working,reduce:NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
@@ -52,8 +53,6 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         badge.appear()
         menu.autoenablesItems = false
         menu.delegate = self
-        let info = NSMenuItem()
-        info.view = summary
         menu.addItem(info)
         menu.addItem(.separator())
         reloadItem.target = self
@@ -99,12 +98,14 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     func menuWillOpen(_ menu: NSMenu) {
         if -last.timeIntervalSinceNow > 60 { refresh() }
+        if info.view == nil { info.view = summary }
         resizeMenu()
         checkActivity()
     }
 
     private func resizeMenu() {
         reloadItem.isEnabled = !state.busy
+        guard info.view != nil else { return }
         summary.layoutSubtreeIfNeeded()
         let size = summary.fittingSize
         if summary.frame.size != size { summary.setFrameSize(size) }
@@ -130,7 +131,7 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         state.fast = Reader.fast()
         paint()
         DispatchQueue.global(qos:.utility).async {
-            let result = Result { try Reader.fetch() }
+            let result = Result { try autoreleasepool { try Reader.fetch() } }
             DispatchQueue.main.async {
                 self.state.busy = false
                 var refill: Refill?

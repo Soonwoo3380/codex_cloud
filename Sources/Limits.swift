@@ -56,15 +56,24 @@ enum Reader {
     }
     static func fast() -> Bool {
         guard let text = try? String(contentsOf:home.appendingPathComponent("config.toml"),encoding:.utf8) else { return false }
-        for line in text.split(separator:"\n") {
-            let s = line.trimmingCharacters(in:.whitespaces)
-            if s.hasPrefix("[") { break }
+        var fast = false
+        text.enumerateLines { line, stop in
+            let s = line.trimmingCharacters(in: .whitespaces)
+            if s.hasPrefix("[") { stop = true }
             if s.hasPrefix("service_tier") {
-                return s.range(of:#"^service_tier\s*=\s*["'](fast|priority)["']"#, options:.regularExpression) != nil
+                fast = s.range(of: #"^service_tier\s*=\s*["'](fast|priority)["']"#, options: .regularExpression) != nil
+                stop = true
             }
         }
-        return false
+        return fast
     }
+
+    private struct Response: Decodable {
+        struct Payload: Decodable { let rateLimits: Limits? }
+        let id: Int
+        let result: Payload?
+    }
+
     enum Failure: Error { case missing, unavailable }
     static func fetch() throws -> Limits {
         guard let path = paths.first(where:FileManager.default.isExecutableFile) else { throw Failure.missing }
@@ -91,21 +100,23 @@ enum Reader {
             try input.fileHandleForWriting.write(contentsOf:Data((text+"\n").utf8))
         }
         try send(#"{"id":1,"method":"initialize","params":{"clientInfo":{"name":"codex_cloud","version":"0.1.0"}}}"#)
+        let decoder = JSONDecoder()
         var buffer = Data()
         while buffer.count < 8_000_000 {
             let data = output.fileHandleForReading.availableData
             if data.isEmpty { break }
             buffer.append(data)
             while let end = buffer.firstIndex(of:10) {
-                let line = Data(buffer[..<end])
+                let response = try? decoder.decode(Response.self, from: buffer[..<end])
                 buffer.removeSubrange(...end)
-                guard let msg = try? JSONSerialization.jsonObject(with:line) as? [String:Any], let id = msg["id"] as? Int else { continue }
-                guard let result = msg["result"] as? [String:Any] else { throw Failure.unavailable }
-                if id == 1 {
+                guard let response else { continue }
+                guard let result = response.result else { throw Failure.unavailable }
+                if response.id == 1 {
                     try send(#"{"method":"initialized","params":{}}"#)
                     try send(#"{"id":2,"method":"account/rateLimits/read","params":{}}"#)
-                } else if id == 2, let quota = result["rateLimits"] as? [String:Any] {
-                    return try JSONDecoder().decode(Limits.self,from:JSONSerialization.data(withJSONObject:quota))
+                } else if response.id == 2 {
+                    guard let quota = result.rateLimits else { throw Failure.unavailable }
+                    return quota
                 }
             }
         }
