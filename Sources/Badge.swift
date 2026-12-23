@@ -44,11 +44,15 @@ final class Badge: NSView {
         timer = t
         RunLoop.main.add(t,forMode:.common)
     }
-    private var progress: Double { min(1,(ProcessInfo.processInfo.systemUptime-start)/0.425) }
-    // Move one digit up, overshoot by about one point, then settle.
-    static func digitProgress(_ t: Double) -> Double {
-        let peak = 0.68
-        let excess = 0.08
+    private var progress: Double {
+        let duration = fast ? 0.40 : 0.52
+        return min(1, (ProcessInfo.processInfo.systemUptime - start) / duration)
+    }
+
+    // Fast reaches a higher peak sooner, leaving time for the digit to settle.
+    static func digitProgress(_ t: Double, fast: Bool) -> Double {
+        let peak = fast ? 0.50 : 0.69
+        let excess = fast ? 0.15 : 0.04
         func smooth(_ x: Double) -> Double { x * x * (3 - 2 * x) }
         if t < peak { return (1 + excess) * smooth(t / peak) }
         return 1 + excess * (1 - smooth((t - peak) / (1 - peak)))
@@ -137,12 +141,13 @@ final class Badge: NSView {
         var x: CGFloat = 29
         let y = round((bounds.height-height)/2)
         let prev = Array(old), next = Array(value)
-        let change = Self.digitProgress(t)
+        let change = Self.digitProgress(t, fast: fast)
         for (i,ch) in next.enumerated() {
             let s = String(ch), w = width(s), j = i+prev.count-next.count
             if t < 1 && j >= 0 && ch.isNumber && prev[j].isNumber && prev[j] != ch {
                 NSGraphicsContext.saveGraphicsState()
-                NSBezierPath(rect:NSRect(x:x,y:y,width:w,height:height)).addClip()
+                let lift = max(0, change - 1) * height
+                NSBezierPath(rect:NSRect(x:x,y:y-lift,width:w,height:height+lift)).addClip()
                 (String(prev[j]) as NSString).draw(at:.init(x:x,y:y-change*height),withAttributes:attrs)
                 (s as NSString).draw(at:.init(x:x,y:y+(1-change)*height),withAttributes:attrs)
                 NSGraphicsContext.restoreGraphicsState()
