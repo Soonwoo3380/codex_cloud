@@ -1,0 +1,25 @@
+name: Release macOS app
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash scripts/test.sh
+      - run: bash build.command --universal
+      - run: bash scripts/package.sh
+      - name: Publish the app and its checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 \
+            --verify-tag --title "CodexCloud $GITHUB_REF_NAME" --notes-file RELEASE.md
