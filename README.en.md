@@ -77,3 +77,7 @@ Every two seconds, the app checks for changes in `~/.codex/sessions`. It reads t
 Only sessions updated in the last 15 minutes count as active. The app also checks older records to find the last model. It reads the session header and up to the last 4 MiB of a file. CodexCloud doesn’t save or send chat content. If the app inherits `CODEX_HOME`, it uses that directory.
 
 The indicator may be inaccurate if a session goes quiet for 15 minutes or the log format changes. If the app can’t find the CLI, check the [locations it searches](Sources/Limits.swift). If you see no balance, run `codex login status` in Terminal and choose Refresh.
+
+## License
+
+You may install and modify CodexCloud for personal, noncommercial use and learning. Commercial use, sale, resale and redistribution require separate permission. [Full license](LICENSE)
