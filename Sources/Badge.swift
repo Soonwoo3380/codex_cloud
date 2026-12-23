@@ -82,7 +82,7 @@ final class Badge: NSView {
     }()
     override func draw(_ rect: NSRect) {
         let t = progress, ink = NSColor.labelColor
-        let pulse = fast ? pow(sin(t * .pi), 2) : 0
+        let pulse = pow(sin(t * .pi), 2)
         NSGraphicsContext.saveGraphicsState()
         let matrix = NSAffineTransform()
         matrix.translateX(by:4,yBy:(bounds.height-18)/2 - pulse*1.45)
