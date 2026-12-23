@@ -49,6 +49,7 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item = NSStatusBar.system.statusItem(withLength:badge.length)
         guard let button = item.button else { exit(2) }
         button.addSubview(badge)
+        badge.appear()
         menu.autoenablesItems = false
         menu.delegate = self
         let info = NSMenuItem()
@@ -73,6 +74,16 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         poll = Timer.scheduledTimer(withTimeInterval:2,repeats:true) { [weak self] _ in self?.checkActivity() }
         refresh()
     }
+    private var quitting = false
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard !quitting else { return .terminateLater }
+        guard item != nil, badge.window != nil,
+              !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return .terminateNow }
+        quitting = true
+        badge.disappear { sender.reply(toApplicationShouldTerminate: true) }
+        return .terminateLater
+    }
+
     func paint() {
         let text = state.quota?.display ?? "—"
         badge.update(text, fast: state.fast, low: state.quota?.isDisplayLow == true)

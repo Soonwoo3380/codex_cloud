@@ -14,6 +14,45 @@ final class Badge: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
     override func viewDidChangeEffectiveAppearance() { super.viewDidChangeEffectiveAppearance(); needsDisplay = true }
 
+    // Keep this separate from quota updates, which can arrive during launch.
+    private var visibilityTimer: Timer?
+
+    func appear() {
+        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+        alphaValue = 0
+        transition(to: 1, duration: 0.32)
+    }
+
+    func disappear(completion: @escaping () -> Void) {
+        transition(to: 0, duration: 0.18, completion: completion)
+    }
+
+    private func transition(to target: CGFloat, duration: TimeInterval,
+                            completion: @escaping () -> Void = {}) {
+        visibilityTimer?.invalidate()
+        let initial = alphaValue
+        let began = ProcessInfo.processInfo.systemUptime
+        let animation = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] timer in
+            let elapsed = ProcessInfo.processInfo.systemUptime - began
+            guard let self, elapsed < duration,
+                  !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+                timer.invalidate()
+                self?.alphaValue = target
+                self?.needsDisplay = true
+                completion()
+                return
+            }
+            let t = elapsed / duration
+            let eased = target == 1 ? 1 - pow(1 - t, 3) : t * t
+            self.alphaValue = initial + (target - initial) * eased
+            self.needsDisplay = true
+        }
+        visibilityTimer = animation
+        RunLoop.main.add(animation, forMode: .common)
+        // AppKit waits for the termination reply in a modal run loop.
+        RunLoop.main.add(animation, forMode: .modalPanel)
+    }
+
     private(set) var working = false
     private var reduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     func activity(_ active: Bool, reduce: Bool) {
@@ -86,6 +125,12 @@ final class Badge: NSView {
         NSGraphicsContext.saveGraphicsState()
         let matrix = NSAffineTransform()
         matrix.translateX(by:4,yBy:(bounds.height-18)/2 - pulse*1.45)
+        if alphaValue < 1 {
+            let hidden = 1 - alphaValue
+            matrix.translateX(by: 10, yBy: 9 + 2 * hidden)
+            matrix.scale(by: 1 - 0.22 * hidden)
+            matrix.translateX(by: -10, yBy: -9)
+        }
         matrix.concat()
         let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let orange = NSColor.systemOrange
