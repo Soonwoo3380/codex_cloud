@@ -19,6 +19,12 @@
 
 <p align="center"><img src="docs/ko-low.png" width="296" alt="5시간 한도 14% 남음"> <img src="docs/ko-empty.png" width="296" alt="5시간 한도 소진과 초기화 시각"></p>
 
+### 잔여량이 100%로 돌아올 때
+
+숫자가 슬롯머신처럼 돌다가 무작위 순서로 멈추면 구름이 다시 나타납니다.
+
+<p align="center"><img src="docs/usage-refill.gif" width="480" alt="잔여량이 12%에서 100%로 복구되는 3초 애니메이션"></p>
+
 ## 소스에서 설치하기
 
 이 저장소에서는 소스 코드만 제공합니다. macOS 14 이상에서 Xcode 또는 Command Line Tools가 필요합니다. 개발 도구가 없다면 터미널에서 `xcode-select --install`을 실행하고 설치를 마치세요.

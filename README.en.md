@@ -19,6 +19,12 @@ When the menu bar shows 15% or less, the cloud and the symbol inside it turn ora
 
 <p align="center"><img src="docs/en-low.png" width="296" alt="14% left in the five-hour window"> <img src="docs/en-empty.png" width="296" alt="Empty five-hour allowance and the next reset time"></p>
 
+### When your allowance returns to 100%
+
+The cloud reappears after the digits spin and stop in random order.
+
+<p align="center"><img src="docs/usage-refill.gif" width="480" alt="Three-second animation showing the remaining allowance return from 12% to 100%"></p>
+
 ## Install from source
 
 This repository distributes source code only. You need macOS 14 or later and Xcode or the Command Line Tools. If you don't have either, run `xcode-select --install` in Terminal and finish the installation first.
