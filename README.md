@@ -1,6 +1,7 @@
-# CodexCloud
+<p align="center"><img src="docs/icon.png" width="96" height="96" alt="CodexCloud"></p>
+<h1 align="center">CodexCloud</h1>
 
-한국어 · [English](README.en.md) · [v0.1.0 다운로드](https://github.com/Soonwoo3380/codex_cloud/releases/tag/v0.1.0)
+한국어 · [English](README.en.md)
 
 맥 메뉴 막대에서 Codex가 아직 작업 중인지, 얼마나 더 쓸 수 있는지 확인합니다. 구름 옆에 75%가 보이면 한도의 75%가 남았다는 뜻입니다.
 
@@ -10,13 +11,23 @@
 
 <img src="docs/ko-light.png" width="296" alt="주간 한도를 표시하는 밝은 메뉴"> <img src="docs/ko-dark.png" width="296" alt="5시간 한도와 주간 한도를 함께 표시하는 어두운 메뉴">
 
-## 설치
+## 소스에서 설치하기
 
-1. [Codex CLI](https://developers.openai.com/codex/cli/)에 ChatGPT 계정으로 로그인합니다. 처음이라면 터미널에서 `codex login`을 실행하고 브라우저에서 로그인하세요. 이미 로그인했다면 이 단계는 건너뜁니다.
-2. [Releases](https://github.com/Soonwoo3380/codex_cloud/releases/latest)에서 **CodexCloud-0.1.0-universal.zip**을 받습니다.
-3. 압축을 풀고 `CodexCloud.app`을 응용 프로그램 폴더로 옮긴 뒤 엽니다. Dock에 창이 뜨지 않아도 메뉴 막대에 구름이 보이면 실행된 상태입니다.
+이 저장소에서는 소스 코드만 제공합니다. macOS 14 이상에서 Xcode 또는 Command Line Tools가 필요합니다. 개발 도구가 없다면 터미널에서 `xcode-select --install`을 실행하고 설치를 마치세요.
 
-이 버전은 임시 서명만 적용했고 Apple 공증을 받지 않았습니다. macOS가 실행을 차단하면 아래 소스 빌드 방법을 이용하세요.
+[Codex CLI](https://developers.openai.com/codex/cli/)에 ChatGPT 계정으로 로그인하세요. 이미 로그인했다면 바로 아래 명령을 실행하면 됩니다. 처음이라면 CLI를 설치한 뒤 터미널에서 `codex login`을 실행하세요.
+
+기존 CodexCloud가 실행 중이면 종료한 뒤 터미널에서 다음 명령을 실행하세요.
+
+```sh
+git clone https://github.com/Soonwoo3380/codex_cloud.git
+cd codex_cloud
+bash scripts/test.sh
+bash build.command
+open CodexCloud.app
+```
+
+메뉴 막대에 구름이 나타나면 실행된 상태입니다. 앱을 응용 프로그램 폴더에 두려면 구름 메뉴에서 **CodexCloud 종료**를 선택하고 `codex_cloud` 폴더 안의 `CodexCloud.app`을 옮긴 뒤 다시 여세요.
 
 ## 사용법
 
@@ -40,7 +51,7 @@
 | 항목 | v0.1.0 |
 | --- | --- |
 | 운영체제 | macOS 14 Sonoma 이상 |
-| 프로세서 | Apple Silicon과 Intel용 실행 파일을 하나로 묶었습니다. |
+| 프로세서 | 기본 빌드는 현재 Mac의 아키텍처를 사용합니다. Apple Silicon과 Intel을 함께 지원하려면 `bash build.command --universal`을 실행하세요. |
 | 언어 | 한국어와 영어. macOS 언어 설정을 따릅니다. |
 | 실행 확인 | Apple Silicon, macOS 26.7.3, Codex CLI 0.160.1 |
 | 필요한 환경 | ChatGPT로 로그인한 Codex CLI와 인터넷 연결 |
@@ -54,17 +65,3 @@ CodexCloud는 OpenAI의 공식 앱이 아닙니다. 설치된 Codex CLI의 [app-
 작업 상태는 로컬 기록을 바탕으로 추정합니다. 2초마다 `~/.codex/sessions`에서 최근 15분 안에 바뀐 세션 파일을 찾습니다. 변경된 파일은 끝에서 최대 4 MiB를 읽어 작업 시작, 완료, 중단 이벤트를 확인합니다. 대화 내용을 따로 저장하거나 전송하지 않습니다. 앱이 `CODEX_HOME`을 전달받으면 그 경로를 사용합니다.
 
 기록이 15분 이상 끊기거나 Codex가 기록 형식을 바꾸면 실제 상태와 다를 수 있습니다. CLI를 찾지 못한다면 [검색 경로](Sources/Limits.swift)를 확인하세요. 잔여량이 표시되지 않으면 터미널에서 `codex login status`로 로그인 상태를 확인한 뒤 새로고침하세요.
-
-## 소스에서 빌드하기
-
-Xcode 또는 Command Line Tools가 필요합니다. 기존 앱을 종료하고 터미널에서 실행하세요.
-
-```sh
-git clone https://github.com/Soonwoo3380/codex_cloud.git
-cd codex_cloud
-bash scripts/test.sh
-bash build.command
-open CodexCloud.app
-```
-
-배포용 ZIP과 SHA-256 체크섬은 `bash build.command --universal` 실행 후 `bash scripts/package.sh`로 만듭니다. 결과는 `dist/`에 있습니다. 저장소에 `Info.plist` 버전과 일치하는 태그(예: `v0.1.0`)를 푸시하면 [배포 워크플로](.github/workflows/release.yml)가 테스트 후 릴리스를 발행합니다.

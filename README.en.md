@@ -1,6 +1,7 @@
-# CodexCloud
+<p align="center"><img src="docs/icon.png" width="96" height="96" alt="CodexCloud"></p>
+<h1 align="center">CodexCloud</h1>
 
-[한국어](README.md) · English · [Download v0.1.0](https://github.com/Soonwoo3380/codex_cloud/releases/tag/v0.1.0)
+[한국어](README.md) · English
 
 Check whether Codex is still working and how much of your allowance is left from the Mac menu bar. If you see 75% next to the cloud, you have 75% left.
 
@@ -10,13 +11,23 @@ Click the cloud to see when each limit resets. These views use sample data.
 
 <img src="docs/en-light.png" width="296" alt="Light menu with a weekly limit"> <img src="docs/en-dark.png" width="296" alt="Dark menu with both five-hour and weekly limits">
 
-## Installation
+## Install from source
 
-1. Sign in to the [Codex CLI](https://developers.openai.com/codex/cli/) with ChatGPT. If you haven’t signed in yet, run `codex login` in Terminal and finish signing in through your browser.
-2. Download **CodexCloud-0.1.0-universal.zip** from [Releases](https://github.com/Soonwoo3380/codex_cloud/releases/latest).
-3. Unzip the file, move `CodexCloud.app` to Applications and open it. Look for the cloud in the menu bar. The app has no Dock window.
+This repository distributes source code only. You need macOS 14 or later and Xcode or the Command Line Tools. If you don't have either, run `xcode-select --install` in Terminal and finish the installation first.
 
-This release uses an ad hoc signature and has not been notarized by Apple. If macOS blocks the download from opening, follow the source build instructions below.
+Sign in to the [Codex CLI](https://developers.openai.com/codex/cli/) with ChatGPT. If you're new to Codex, install the CLI and run `codex login` in Terminal.
+
+Quit any running copy of CodexCloud, then run these commands in Terminal.
+
+```sh
+git clone https://github.com/Soonwoo3380/codex_cloud.git
+cd codex_cloud
+bash scripts/test.sh
+bash build.command
+open CodexCloud.app
+```
+
+Look for the cloud in the menu bar. To keep the app in Applications, choose **Quit CodexCloud** from the cloud menu, move `CodexCloud.app` out of the `codex_cloud` folder into Applications, then reopen it.
 
 ## Using the app
 
@@ -40,7 +51,7 @@ Only the digit that changes rolls up. In Fast mode, the lightning bolt pulses to
 | | v0.1.0 |
 | --- | --- |
 | System | macOS 14 Sonoma or later |
-| Processor | Universal binary for Apple Silicon and Intel |
+| Processor | Builds for the current Mac by default. Use `bash build.command --universal` for both Apple Silicon and Intel. |
 | Languages | Korean and English, selected by macOS |
 | Tested on | Apple Silicon, macOS 26.7.3, Codex CLI 0.160.1 |
 | Requirements | Codex CLI signed in with ChatGPT and an internet connection |
@@ -54,17 +65,3 @@ CodexCloud is an unofficial app. It requests limits from the local Codex CLI thr
 The app estimates activity from local session logs. Every two seconds, it checks for files modified in the last 15 minutes under `~/.codex/sessions`. It reads up to the last 4 MiB of each changed file to find task start, completion and cancellation events. CodexCloud doesn’t save or send chat content. If the app inherits `CODEX_HOME`, it uses that directory.
 
 The indicator may be inaccurate if a session goes quiet for 15 minutes or the log format changes. If the app can’t find the CLI, check the [locations it searches](Sources/Limits.swift). If you see no balance, run `codex login status` in Terminal and choose Refresh.
-
-## Build from source
-
-Install Xcode or Command Line Tools. Quit any running copy of CodexCloud, then run these commands in Terminal.
-
-```sh
-git clone https://github.com/Soonwoo3380/codex_cloud.git
-cd codex_cloud
-bash scripts/test.sh
-bash build.command
-open CodexCloud.app
-```
-
-To create the universal ZIP and SHA-256 checksum in `dist/`, run `bash build.command --universal` followed by `bash scripts/package.sh`. Pushing a version tag such as `v0.1.0` that matches `Info.plist` starts the [release workflow](.github/workflows/release.yml). It runs the tests, builds the app and publishes the release.
