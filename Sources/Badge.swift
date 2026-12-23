@@ -45,6 +45,15 @@ final class Badge: NSView {
         RunLoop.main.add(t,forMode:.common)
     }
     private var progress: Double { min(1,(ProcessInfo.processInfo.systemUptime-start)/0.425) }
+    // Move one digit up, overshoot by about one point, then settle.
+    static func digitProgress(_ t: Double) -> Double {
+        let peak = 0.68
+        let excess = 0.08
+        func smooth(_ x: Double) -> Double { x * x * (3 - 2 * x) }
+        if t < peak { return (1 + excess) * smooth(t / peak) }
+        return 1 + excess * (1 - smooth((t - peak) / (1 - peak)))
+    }
+
     private static func outline() -> NSBezierPath {
         let cloud = NSBezierPath()
         cloud.move(to:.init(x:5,y:15))
@@ -128,7 +137,7 @@ final class Badge: NSView {
         var x: CGFloat = 29
         let y = round((bounds.height-height)/2)
         let prev = Array(old), next = Array(value)
-        let change = 1-pow(1-t,3)
+        let change = Self.digitProgress(t)
         for (i,ch) in next.enumerated() {
             let s = String(ch), w = width(s), j = i+prev.count-next.count
             if t < 1 && j >= 0 && ch.isNumber && prev[j].isNumber && prev[j] != ch {

@@ -5,7 +5,7 @@
 
 맥 메뉴 막대에서 Codex 잔여량과 작업 상태를 확인합니다.
 
-<p align="center"><img src="docs/usage-roll.gif" width="720" alt="일반 모드와 Fast 모드에서 작업 중 잔여량이 75%에서 74%로 내려가는 모습"></p>
+<p align="center"><img src="docs/usage-roll.gif?v=2" width="720" alt="일반 모드와 Fast 모드에서 작업 중 잔여량이 75%에서 74%로 내려가는 모습"></p>
 
 구름을 클릭하면 사용 중인 모델과 추론 수준, 한도별 잔여량과 초기화 시각이 보입니다.
 
@@ -15,7 +15,7 @@
 
 메뉴 막대의 잔여량이 15% 이하로 떨어지면 구름과 안쪽 기호가 주황색으로 바뀝니다.
 
-<p align="center"><img src="docs/usage-low.gif" width="720" alt="일반과 Fast 모드에서 잔여량이 16%에서 15%로 줄면서 구름만 주황색으로 바뀌는 모습"></p>
+<p align="center"><img src="docs/usage-low.gif?v=2" width="720" alt="일반과 Fast 모드에서 잔여량이 16%에서 15%로 줄면서 구름만 주황색으로 바뀌는 모습"></p>
 
 <p align="center"><img src="docs/ko-low.png" width="296" alt="5시간 한도 14% 남음"> <img src="docs/ko-empty.png" width="296" alt="5시간 한도 소진과 초기화 시각"></p>
 
@@ -48,8 +48,8 @@ open CodexCloud.app
 <details>
 <summary>숫자 전환 애니메이션</summary>
 
-<p align="center"><img src="docs/Roll.gif" width="546" alt="일반 모드 숫자 전환"></p>
-<p align="center"><img src="docs/Bolt.gif" width="680" alt="Fast 모드 숫자 전환"></p>
+<p align="center"><img src="docs/Roll.gif?v=2" width="546" alt="일반 모드 숫자 전환"></p>
+<p align="center"><img src="docs/Bolt.gif?v=2" width="680" alt="Fast 모드 숫자 전환"></p>
 </details>
 
 ## 버전과 호환성

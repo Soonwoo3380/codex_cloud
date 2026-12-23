@@ -5,7 +5,7 @@
 
 Check your remaining Codex allowance and task status in the Mac menu bar.
 
-<p align="center"><img src="docs/usage-roll.gif" width="720" alt="Remaining allowance changes from 75% to 74% while Codex works in Standard and Fast modes"></p>
+<p align="center"><img src="docs/usage-roll.gif?v=2" width="720" alt="Remaining allowance changes from 75% to 74% while Codex works in Standard and Fast modes"></p>
 
 Click the cloud to see the model, reasoning effort, remaining allowance and reset time for each limit.
 
@@ -15,7 +15,7 @@ Click the cloud to see the model, reasoning effort, remaining allowance and rese
 
 When the menu bar shows 15% or less, the cloud and the symbol inside it turn orange.
 
-<p align="center"><img src="docs/usage-low.gif" width="720" alt="Standard and Fast icons turn orange as the balance drops from 16% to 15%. The percentage stays white."></p>
+<p align="center"><img src="docs/usage-low.gif?v=2" width="720" alt="Standard and Fast icons turn orange as the balance drops from 16% to 15%. The percentage stays white."></p>
 
 <p align="center"><img src="docs/en-low.png" width="296" alt="14% left in the five-hour window"> <img src="docs/en-empty.png" width="296" alt="Empty five-hour allowance and the next reset time"></p>
 
@@ -48,8 +48,8 @@ Look for the cloud in the menu bar. To keep the app in Applications, choose **Qu
 <details>
 <summary>Digit animations</summary>
 
-<p align="center"><img src="docs/Roll.gif" width="546" alt="Standard mode digit transition"></p>
-<p align="center"><img src="docs/Bolt.gif" width="680" alt="Fast mode digit transition"></p>
+<p align="center"><img src="docs/Roll.gif?v=2" width="546" alt="Standard mode digit transition"></p>
+<p align="center"><img src="docs/Bolt.gif?v=2" width="680" alt="Fast mode digit transition"></p>
 </details>
 
 ## Version and compatibility
