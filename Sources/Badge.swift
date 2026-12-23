@@ -49,13 +49,11 @@ final class Badge: NSView {
         return min(1, (ProcessInfo.processInfo.systemUptime - start) / duration)
     }
 
-    // Fast reaches a higher peak sooner, leaving time for the digit to settle.
     static func digitProgress(_ t: Double, fast: Bool) -> Double {
-        let peak = fast ? 0.50 : 0.69
-        let excess = fast ? 0.15 : 0.04
         func smooth(_ x: Double) -> Double { x * x * (3 - 2 * x) }
-        if t < peak { return (1 + excess) * smooth(t / peak) }
-        return 1 + excess * (1 - smooth((t - peak) / (1 - peak)))
+        guard fast else { return smooth(t) }
+        if t < 0.5 { return 1.15 * smooth(2 * t) }
+        return 1 + 0.15 * (1 - smooth(2 * t - 1))
     }
 
     private static func outline() -> NSBezierPath {
@@ -84,7 +82,7 @@ final class Badge: NSView {
     }()
     override func draw(_ rect: NSRect) {
         let t = progress, ink = NSColor.labelColor
-        let pulse = pow(sin(t * .pi),2)
+        let pulse = fast ? pow(sin(t * .pi), 2) : 0
         NSGraphicsContext.saveGraphicsState()
         let matrix = NSAffineTransform()
         matrix.translateX(by:4,yBy:(bounds.height-18)/2 - pulse*1.45)
