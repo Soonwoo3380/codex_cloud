@@ -1,0 +1,10 @@
+*.app/
+.DS_Store
+.build/
+DerivedData/
+*.xcuserstate
+.env*
+.codex/
+auth.json
+*.log
+dist/
