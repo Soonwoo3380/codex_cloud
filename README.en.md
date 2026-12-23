@@ -5,7 +5,7 @@
 
 Check whether Codex is still working and how much of your allowance is left from the Mac menu bar. If you see 75% next to the cloud, you have 75% left.
 
-![Motion preview showing a single moving outline in Standard mode and two moving segments with a lightning bolt in Fast mode](docs/Orbit.gif)
+<img src="docs/Orbit.gif" width="720" alt="Motion preview showing a single moving outline in Standard mode and two moving segments with a lightning bolt in Fast mode">
 
 Click the cloud to see when each limit resets. These views use sample data.
 
@@ -42,8 +42,8 @@ Look for the cloud in the menu bar. To keep the app in Applications, choose **Qu
 
 Only the digit that changes rolls up. In Fast mode, the lightning bolt pulses too. These GIFs are enlarged motion mockups.
 
-![Standard mode digit transition](docs/Roll.gif)
-![Fast mode digit transition](docs/Bolt.gif)
+<img src="docs/Roll.gif" width="546" alt="Standard mode digit transition">
+<img src="docs/Bolt.gif" width="680" alt="Fast mode digit transition">
 </details>
 
 ## Version and compatibility
