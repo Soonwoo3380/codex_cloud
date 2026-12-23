@@ -3,6 +3,7 @@ import AppKit
 final class Badge: NSView {
     var old = "", value = "—", fast = false
     private var low = false
+    private var refill: Refill?
     private var start = 0.0
     private var timer: Timer?
     private let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .medium)
@@ -59,12 +60,18 @@ final class Badge: NSView {
         guard active != working || reduced != reduce else { return }
         working = active
         reduced = reduce
-        if reduce { start = 0 }
+        if reduce { start = 0; refill = nil }
         schedule()
     }
-    func update(_ next: String, fast: Bool, low: Bool) {
+    func update(_ next: String, fast: Bool, low: Bool, refill: Refill? = nil) {
         if self.low != low { self.low = low; needsDisplay = true }
         guard fast != self.fast || next != value else { return }
+        if next == value, self.refill != nil {
+            self.fast = fast
+            needsDisplay = true
+            return
+        }
+        self.refill = reduced ? nil : refill
         old = value
         value = next
         self.fast = fast
@@ -75,16 +82,19 @@ final class Badge: NSView {
         timer?.invalidate()
         needsDisplay = true
         guard !reduced && (working || progress < 1) else { return }
-        let t = Timer(timeInterval:1.0/30, repeats:true) { [weak self] t in
+        let t = Timer(timeInterval:1.0 / (refill == nil ? 30 : 60), repeats:true) { [weak self] t in
             guard let self else { t.invalidate(); return }
             self.needsDisplay = true
-            if !self.working && self.progress >= 1 { t.invalidate() }
+            if self.refill != nil && self.progress >= 1 {
+                self.refill = nil
+                self.schedule()
+            } else if !self.working && self.progress >= 1 { t.invalidate() }
         }
         timer = t
         RunLoop.main.add(t,forMode:.common)
     }
     private var progress: Double {
-        let duration = fast ? 0.40 : 0.52
+        let duration = refill == nil ? (fast ? 0.40 : 0.52) : Refill.duration
         return min(1, (ProcessInfo.processInfo.systemUptime - start) / duration)
     }
 
@@ -121,10 +131,21 @@ final class Badge: NSView {
     }()
     override func draw(_ rect: NSRect) {
         let t = progress, ink = NSColor.labelColor
-        let pulse = pow(sin(t * .pi), 2)
+        let elapsed = t * Refill.duration
+        let visibility = refill?.visibility(at: elapsed) ?? 1
+        let pulse = refill == nil ? pow(sin(t * .pi), 2) : 0
+        let warningActive = low || (elapsed < 0.2 && (refill?.previous ?? 100) <= 15)
         NSGraphicsContext.saveGraphicsState()
         let matrix = NSAffineTransform()
         matrix.translateX(by:4,yBy:(bounds.height-18)/2 - pulse*1.45)
+        if let refill {
+            NSGraphicsContext.current?.cgContext.setAlpha(visibility)
+            let shift = elapsed < 0.2 ? width("100%") - width(String(refill.previous) + "%") : 0
+            let pop = 0.065 * sin(.pi * min(1, max(0, (elapsed - 2.79) / 0.21)))
+            matrix.translateX(by: 10 + shift, yBy: 9 + 2 * (1 - visibility))
+            matrix.scale(by: 0.68 + 0.32 * visibility + pop)
+            matrix.translateX(by: -10, yBy: -9)
+        }
         if alphaValue < 1 {
             let hidden = 1 - alphaValue
             matrix.translateX(by: 10, yBy: 9 + 2 * hidden)
@@ -135,7 +156,7 @@ final class Badge: NSView {
         let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let orange = NSColor.systemOrange
         let warning = dark ? orange : (orange.blended(withFraction: 0.34, of: .black) ?? orange)
-        let icon = low ? warning : ink
+        let icon = warningActive ? warning : ink
         icon.setStroke()
         let cloud = Self.outline()
         cloud.lineWidth = 1.6
@@ -145,7 +166,7 @@ final class Badge: NSView {
         if working && reduced {
             cloud.setLineDash([2.7,2.6],count:2,phase:0)
         } else if working {
-            icon.withAlphaComponent(low ? 0.78 : 0.54).setStroke()
+            icon.withAlphaComponent(warningActive ? 0.78 : 0.54).setStroke()
             cloud.stroke()
             icon.setStroke()
             let length = Self.perimeter
@@ -161,7 +182,7 @@ final class Badge: NSView {
             let breathing = working && !reduced ? 0.07 * sin(phase * 2 * .pi) : 0
             let scale = min(1.02,0.92 + breathing + pulse * 0.10)
             let bolt = working ? glow : (ink.blended(withFraction:pulse,of:glow) ?? ink)
-            (low ? icon : bolt).set()
+            (warningActive ? icon : bolt).set()
             mark.lineWidth = 0.45
             for (i,p) in [(11.6,4.8),(6.8,10.0),(9.7,10.0),(8.6,13.5),(13.3,8.1),(10.5,8.1)].enumerated() {
                 let point = NSPoint(x:10+(p.0-10)*scale,y:9+(p.1-9)*scale)
@@ -187,7 +208,22 @@ final class Badge: NSView {
         let change = Self.digitProgress(t, fast: fast)
         for (i,ch) in next.enumerated() {
             let s = String(ch), w = width(s), j = i+prev.count-next.count
-            if t < 1 && j >= 0 && ch.isNumber && prev[j].isNumber && prev[j] != ch {
+            if i < 3, let refill {
+                let reel = refill.reel(i, at: elapsed)
+                NSGraphicsContext.saveGraphicsState()
+                NSBezierPath(rect: NSRect(x: x, y: y, width: w, height: height)).addClip()
+                for (digit, offset) in [(reel.digit, -reel.offset), (reel.next, 1 - reel.offset)] where abs(offset) < 1 {
+                    NSGraphicsContext.saveGraphicsState()
+                    let transform = NSAffineTransform()
+                    transform.translateX(by: x, yBy: y + height * (0.5 + offset * 0.93))
+                    transform.scaleX(by: 1, yBy: 1 - 0.38 * offset * offset)
+                    transform.concat()
+                    NSGraphicsContext.current?.cgContext.setAlpha(1 - 0.83 * offset * offset)
+                    (digit as NSString).draw(at: .init(x: 0, y: -height / 2), withAttributes: attrs)
+                    NSGraphicsContext.restoreGraphicsState()
+                }
+                NSGraphicsContext.restoreGraphicsState()
+            } else if t < 1 && j >= 0 && ch.isNumber && prev[j].isNumber && prev[j] != ch {
                 NSGraphicsContext.saveGraphicsState()
                 let lift = max(0, change - 1) * height
                 NSBezierPath(rect:NSRect(x:x,y:y-lift,width:w,height:height+lift)).addClip()

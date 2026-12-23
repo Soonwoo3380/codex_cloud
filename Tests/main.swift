@@ -77,3 +77,24 @@ precondition(Activity(root:chats).current(now:Date().addingTimeInterval(901)).ti
 try chat("missing", 30, "gpt-6.2-sol", nil)
 precondition(tracker.current().reasoning == "—")
 print("6 conversation tests passed")
+
+let full = try parse(#"{"primary":{"windowDurationMins":10080,"usedPercent":0}}"#)
+let otherPlan = try parse(#"{"planType":"plus","primary":{"windowDurationMins":10080,"usedPercent":0}}"#)
+for source in [nil, full, both, otherPlan, credits] {
+    precondition(Refill(from: source, to: full) == nil)
+}
+precondition(Refill(from: weekly, to: atThreshold) == nil)
+for remaining in [0, 5, 12, 99] {
+    let source = try parse("{\"primary\":{\"windowDurationMins\":10080,\"usedPercent\":\(100 - remaining)}}")
+    let spin = Refill(from: source, to: full)!
+    precondition(spin.stops.sorted() == [1.74, 2.16, 2.60])
+    precondition(spin.visibility(at: 0) == 1 && spin.visibility(at: 2.60) == 0)
+    precondition(spin.visibility(at: Refill.duration) > 0.999)
+    precondition((0...2).map { spin.reel($0, at: 0).digit }.joined() == String(remaining))
+    for i in 0...2 {
+        let final = spin.reel(i, at: spin.stops[i])
+        precondition(final.offset == 0 && final.digit == (i == 0 ? "1" : "0"))
+        precondition(spin.reel(i, at: spin.stops[i] - 0.05).offset > 0)
+    }
+}
+print("Refill transitions passed")

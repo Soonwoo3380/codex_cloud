@@ -84,9 +84,9 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return .terminateLater
     }
 
-    func paint() {
+    func paint(refill: Refill? = nil) {
         let text = state.quota?.display ?? "—"
-        badge.update(text, fast: state.fast, low: state.quota?.isDisplayLow == true)
+        badge.update(text, fast: state.fast, low: state.quota?.isDisplayLow == true, refill: refill)
         item.length = badge.length
         if let b = item.button {
             badge.frame = b.bounds
@@ -133,15 +133,17 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let result = Result { try Reader.fetch() }
             DispatchQueue.main.async {
                 self.state.busy = false
+                var refill: Refill?
                 switch result {
                 case .success(let q):
+                    refill = Refill(from: self.state.quota, to: q)
                     self.state.quota = q
                     self.state.updated = Date()
                     self.state.error = nil
                 case .failure(let e):
                     self.state.error = (e as? Reader.Failure) == .missing ? Language.text("missing") : Language.text("offline")
                 }
-                self.paint()
+                self.paint(refill: refill)
                 self.resizeMenu()
                 if self.smoke { self.testMenu() }
 
