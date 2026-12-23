@@ -3,17 +3,17 @@
 
 [한국어](README.md) · English
 
-Check whether Codex is still working and how much of your allowance is left from the Mac menu bar. If you see 75% next to the cloud, you have 75% left.
+Check your remaining Codex allowance and task status in the Mac menu bar.
 
-<p align="center"><img src="docs/Orbit.gif" width="720" alt="Remaining usage rolls from 75% to 74% while Codex works in Standard and Fast modes"></p>
+<p align="center"><img src="docs/usage-live.gif" width="720" alt="Remaining allowance changes from 75% to 74% while Codex works in Standard and Fast modes"></p>
 
-Click the cloud to see the model, reasoning effort, remaining allowance and reset time for each limit. The menus below use sample data.
+Click the cloud to see the model, reasoning effort, remaining allowance and reset time for each limit.
 
 <p align="center"><img src="docs/en-light.png" width="296" alt="Light menu with both five-hour and weekly limits"> <img src="docs/en-dark.png" width="296" alt="Dark menu with both five-hour and weekly limits"></p>
 
 ### When usage is running low
 
-At 15% or less, the icon and bar for that limit turn orange. The first example shows 14% remaining in the five-hour window. At 0%, the bar is empty and the reset time stays visible.
+At 15% or less, the icon and bar for that limit turn orange.
 
 <p align="center"><img src="docs/en-low.png" width="296" alt="14% left in the five-hour window"> <img src="docs/en-empty.png" width="296" alt="Empty five-hour allowance and the next reset time"></p>
 
@@ -37,16 +37,14 @@ Look for the cloud in the menu bar. To keep the app in Applications, choose **Qu
 
 ## Using the app
 
-- If your account has both five-hour and weekly limits, the menu bar shows the five-hour allowance. If you only have a weekly limit, it shows that instead. When no percentage is available, the app can show the credit balance supplied by Codex.
+- The limit shown in the menu bar depends on your plan.
 - The app checks your balance every five minutes. Click the cloud and choose **Refresh** to check sooner. If the request fails, the menu keeps the last known value and its timestamp.
 - The `>_` symbol means Standard. A lightning bolt means Fast. Every five seconds, the app checks the top-level `service_tier` in your Codex configuration. Per-chat overrides won’t appear here.
 - The outline stops moving when work ends. With Reduce Motion enabled, a dashed outline means working and a solid outline means idle.
 - Choose **Quit CodexCloud** from the cloud menu to exit.
 
 <details>
-<summary>Preview the change from 75% to 74%</summary>
-
-Only the digit that changes rolls up. In Fast mode, the lightning bolt pulses too. These GIFs are enlarged motion mockups.
+<summary>Digit animations</summary>
 
 <p align="center"><img src="docs/Roll.gif" width="546" alt="Standard mode digit transition"></p>
 <p align="center"><img src="docs/Bolt.gif" width="680" alt="Fast mode digit transition"></p>
@@ -61,8 +59,6 @@ Only the digit that changes rolls up. In Fast mode, the lightning bolt pulses to
 | Languages | Korean and English, selected by macOS |
 | Tested on | Apple Silicon, macOS 26.7.3, Codex CLI 0.160.1 |
 | Requirements | Codex CLI signed in with ChatGPT and an internet connection |
-
-We haven’t tested the app on an Intel Mac or macOS 14. To change the app language, go to System Settings > General > Language & Region > Applications, choose a language for CodexCloud and reopen it.
 
 ## Connection and privacy
 
